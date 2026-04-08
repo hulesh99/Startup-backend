@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException  } from '@nestjs/common';
-import { UpdateCarDto } from './dto/update-car.dto';
-import { CreateCarDto } from './dto/create-car.dto';
-import { CarDto } from './dto/car.dto';
+import { CarDto } from './dto/car.dto.js';
+import { CreateCarDto } from './dto/create-car.dto.js';
+import { UpdateCarDto } from './dto/update-car.dto.js';
 
 @Injectable()
 export class CarService {

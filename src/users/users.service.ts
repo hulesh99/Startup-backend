@@ -1,38 +1,39 @@
 import { Injectable ,NotFoundException,ConflictException,BadRequestException} from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { User, Prisma } from "../../generated/prisma/client.js";
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class UsersService {
-  create(dto: CreateUserDto) {
-    if (dto.email === 'test@example.com') {
-        throw new ConflictException('Email already exists');
-      }
-    return {
-      message: 'User created',
-      user: dto,
-    };
-  }
-  findOne(id: number) {
-      if (id < 1) {
-          throw new BadRequestException('Not a valid id');
-      } else if (id > 10) {
-          throw new NotFoundException('User not found');
-      }
+    constructor(private prisma: PrismaService) {}
 
-      return {
-          id,
-          email: 'test@example.com',
-      };
+    create(data: Prisma.UserCreateInput) {
+
+      return  this.prisma.user.create({
+            data: data,
+        });
   }
 
-  findAll(page: number, limit: number, email?: string) {
-    return {
-      page,
-      limit,
-      filter: {
-        email,
-      },
-      data: [],
-    };
-  }
+    findOne(userWhereUniqueInput: Prisma.UserWhereUniqueInput):Promise<User | null> {
+        return this.prisma.user.findUnique({
+            where: userWhereUniqueInput,
+        });
+    }
+
+   async findAll(params: {
+      skip?: number;
+      take?: number;
+      cursor?: Prisma.UserWhereUniqueInput;
+      where?: Prisma.UserWhereInput;
+      orderBy?: Prisma.UserOrderByWithRelationInput;
+    }): Promise<User[]> {
+      const { skip, take, cursor, where, orderBy } = params;
+      return this.prisma.user.findMany({
+        skip,
+        take,
+        cursor,
+        where,
+        orderBy,
+      });
+    }
 }

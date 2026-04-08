@@ -23,13 +23,25 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+NestJS backend with Prisma for database access and Firebase OTP token verification.
 
 ## Project setup
 
 ```bash
 $ npm install
 ```
+
+Create a local `.env` file before starting the app:
+
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DB_NAME
+JWT_SECRET=change-me
+PORT=3000
+HOST=0.0.0.0
+FIREBASE_SERVICE_ACCOUNT_PATH=./secrets/firebase-service-account.json
+```
+
+You can also provide the Firebase service account as a JSON string with `FIREBASE_SERVICE_ACCOUNT_JSON` instead of using a file path.
 
 ## Compile and run the project
 

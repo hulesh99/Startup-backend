@@ -1,42 +1,26 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import {CreateUserDto} from "../users/dto/create-user.dto";
+import { FirebaseService } from '../firebase/firebase.service.js';
+import { CreateUserDto } from '../users/dto/create-user.dto.js';
 
 @Injectable()
 export class AuthService {
     private users: CreateUserDto[] = []; // temp in-memory (DB later)
 
-    constructor(private jwtService: JwtService) {}
+    constructor(
+        private jwtService: JwtService,
+        private firebaseService: FirebaseService
+    )
+    {}
 
-    async register(email: string, password: string) {
-        const hashedPassword = await bcrypt.hash(password, 10);
+    async loginWithOtp(idToken: string) {
+        const decoded = await this.firebaseService.verifyIdToken(idToken);
 
-        const user = {
-            id: this.users.length + 1,
-            email,
-            password: hashedPassword,
+        const payload = {
+            uid: decoded.uid,
+            phone: decoded.phone_number,
         };
-
-        this.users.push(user);
-
-        return { message: 'User registered successfully' };
-    }
-
-    async login(email: string, password: string) {
-        const user = this.users.find((u) => u.email === email);
-
-        if (!user) {
-            throw new UnauthorizedException('Invalid credentials');
-        }
-
-        const isMatch = await bcrypt.compare(password, user.password);
-
-        if (!isMatch) {
-            throw new UnauthorizedException('Invalid credentials');
-        }
-
-        const payload = { sub: user.id, email: user.email };
 
         return {
             access_token: this.jwtService.sign(payload),

@@ -6,12 +6,15 @@ import {
     Param,
     Patch,
     Delete,
-    ParseIntPipe,
+    ParseIntPipe, UseGuards,
 } from '@nestjs/common';
-import { CarService } from './car.service';
-import { CreateCarDto } from './dto/create-car.dto';
-import { UpdateCarDto } from './dto/update-car.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { CarService } from './car.service.js';
+import { CreateCarDto } from './dto/create-car.dto.js';
+import { UpdateCarDto } from './dto/update-car.dto.js';
 
+
+@UseGuards(JwtAuthGuard) // 🔒 PROTECT ALL ROUTES
 @Controller('car')
 export class CarController {
     constructor(private readonly carService: CarService) {}
